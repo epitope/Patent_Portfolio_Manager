@@ -1,0 +1,9 @@
+{
+  "$schema": "../frontend/node_modules/@tauri-apps/cli/schema.json",
+  "identifier": "default",
+  "description": "Minimal local capability for Patent Portfolio Manager fallback launcher commands only",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

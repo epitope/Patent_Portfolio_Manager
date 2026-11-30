@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patent Portfolio Manager</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 580px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #0f766e;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #64748b;
+      margin: 2px 0 0 0;
+    }
+    .panel {
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.55;
+      margin-top: 12px;
+    }
+    .panel-starting {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #134e4a;
+    }
+    .panel-disconnected {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+    }
+    .panel-error {
+      background: #fff1f2;
+      border: 1px solid #fda4af;
+      color: #881337;
+    }
+    .meta {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 11px;
+      color: #475569;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+    }
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: #115e59;
+    }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .hidden {
+      display: none;
+    }
+    pre {
+      margin: 8px 0 0 0;
+      white-space: pre-wrap;
+      font-size: 11px;
+      max-height: 140px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="badge">P</div>
+      <div>
+        <h1 class="title">Patent Portfolio Manager</h1>
+        <p class="subtitle">Local-First Desktop Workbench · 127.0.0.1 Loopback Only · USD Base Reporting</p>
+      </div>
+    </div>
+
+    <div id="status-panel" class="panel panel-starting">
+      <strong id="status-heading">Starting local backend engine…</strong>
+      <div id="status-message" style="margin-top: 6px;">
+        Connecting strictly on local loopback (127.0.0.1). No external network telemetry or cloud AI is active.
+      </div>
+      <pre id="status-detail" class="hidden"></pre>
+    </div>
+
+    <div class="meta">
+      <div><strong>Internal SSD Live Database:</strong> <span id="db-path" class="mono">~/Library/Application Support/PatentPortfolioManager/db/patents.db</span> (<span id="db-status">Checking...</span>)</div>
+      <div style="margin-top: 4px;"><strong>Expected Backend Runtime Folder:</strong> <span id="ext-path" class="mono">~/PatentPortfolioManager/backend</span></div>
+    </div>
+
+    <div id="actions" class="actions hidden">
+      <button id="quit-btn" type="button" class="btn-secondary">Quit Application</button>
+      <button id="retry-btn" type="button" class="btn-primary">Retry Connection</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var panel = document.getElementById("status-panel");
+      var heading = document.getElementById("status-heading");
+      var message = document.getElementById("status-message");
+      var detail = document.getElementById("status-detail");
+      var dbPath = document.getElementById("db-path");
+      var dbStatus = document.getElementById("db-status");
+      var extPath = document.getElementById("ext-path");
+      var actions = document.getElementById("actions");
+      var retryBtn = document.getElementById("retry-btn");
+      var quitBtn = document.getElementById("quit-btn");
+
+      function renderStatus(st) {
+        if (!st) return;
+        if (st.db_path) dbPath.textContent = st.db_path;
+        dbStatus.textContent = st.db_exists ? "Protected & intact on internal SSD" : "Will initialize inside App Support";
+        if (st.expected_backend_path) extPath.textContent = st.expected_backend_path;
+
+        if (st.state === "ready" && st.app_url) {
+          panel.className = "panel panel-starting";
+          heading.textContent = "Backend online — opening workspace…";
+          message.textContent = "Navigating to " + st.app_url;
+          detail.className = "hidden";
+          actions.className = "actions hidden";
+          window.location.replace(st.app_url);
+          return;
+        }
+
+        if (st.state === "external_drive_disconnected") {
+          panel.className = "panel panel-disconnected";
+          heading.textContent = "External Drive Disconnected";
+          message.textContent = st.message || "Reconnect the drive containing your backend runtime and Patent Document Vault (or set PPM_BACKEND_DIR), then click Retry Connection. Your live SQLite database on the internal Mac SSD remains safe and untouched.";
+          if (st.detail) {
+            detail.textContent = st.detail;
+            detail.className = "";
+          } else {
+            detail.className = "hidden";
+          }
+          actions.className = "actions";
+          return;
+        }
+
+        if (st.state === "startup_error") {
+          panel.className = "panel panel-error";
+          heading.textContent = "Local Backend Startup Error";
+          message.textContent = st.message || "The local backend service failed to start cleanly on 127.0.0.1.";
+          if (st.detail) {
+            detail.textContent = st.detail;
+            detail.className = "";
+          } else {
+            detail.className = "hidden";
+          }
+          actions.className = "actions";
+          return;
+        }
+
+        panel.className = "panel panel-starting";
+        heading.textContent = "Starting local backend engine on 127.0.0.1…";
+        message.textContent = st.message || "Initializing FastAPI and SQLite integrity checks locally.";
+        detail.className = "hidden";
+        actions.className = "actions hidden";
+      }
+
+      var invokeFn = window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke;
+      if (!invokeFn) {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get("preview") === "disconnected") {
+          renderStatus({
+            state: "external_drive_disconnected",
+            db_exists: true,
+            db_path: "~/Library/Application Support/PatentPortfolioManager/db/patents.db",
+            expected_backend_path: "/Volumes/ExternalSSD/PatentPortfolioManager/backend",
+            message: "External drive or backend runtime is disconnected. Your live SQLite database on the internal Mac SSD is intact and has not been modified. Reconnect your drive (or set PPM_BACKEND_DIR) and click Retry Connection."
+          });
+        }
+        return;
+      }
+
+      var pollTimer = null;
+      function schedulePoll(delayMs) {
+        if (pollTimer !== null) {
+          clearTimeout(pollTimer);
+          pollTimer = null;
+        }
+        pollTimer = setTimeout(poll, delayMs);
+      }
+
+      retryBtn.addEventListener("click", function () {
+        retryBtn.disabled = true;
+        invokeFn("retry_backend_start").then(function (st) {
+          renderStatus(st);
+          if (!st || st.state === "starting") {
+            schedulePoll(350);
+          }
+        }).finally(function () {
+          retryBtn.disabled = false;
+        });
+      });
+
+      quitBtn.addEventListener("click", function () {
+        invokeFn("quit_app");
+      });
+
+      function poll() {
+        pollTimer = null;
+        invokeFn("get_launcher_status").then(function (st) {
+          renderStatus(st);
+          if (!st || st.state === "starting") {
+            schedulePoll(350);
+          }
+        }).catch(function () {
+          schedulePoll(500);
+        });
+      }
+      poll();
+    })();
+  </script>
+</body>
+</html>
