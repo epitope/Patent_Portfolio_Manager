@@ -2,6 +2,9 @@
 
 Local-first patent portfolio management workbench built for macOS (Apple Silicon). Manage patent families, priority/PCT/national-phase lineage, jurisdiction deadline rules with source citations, inventors/owners/outside counsel history, multi-currency financial ledgers settled in USD, SHA-256 verified document vaults (PDF, `.docx`, `.xlsx`, `.png`, `.jpg`), local Apple Vision OCR, verified backups, optional local LM Studio extraction, and optional privacy-filtered Google Calendar reminders.
 
+### Dashboard
+![Dashboard](dashboard.png)
+
 ## Documentation
 - **[User Guide](docs/USER_GUIDE.md)** — initial setup, law firms/attorneys, verifying statutory deadline rules, importing patent family folders, optional local AI review, and backups.
 - **[Backup Verification & Recovery](docs/RECOVERY_PROCEDURE.md)** — archive verification and manual recovery instructions.
